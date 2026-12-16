@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="NextTask — organiser la maison ensemble, intelligemment.">
+  <title>NextTask</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="NextTask, accueil" data-page-link="home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 2.8 19.1 12.9 29.2 16 19.1 19.1 16 29.2 12.9 19.1 2.8 16 12.9 12.9Z" fill="currentColor"/><circle cx="16" cy="16" r="3.1" fill="#0b1220"/></svg></span>
+      <span>Next<span class="brand-accent">Task</span></span>
+    </a>
+    <div class="top-actions"><span class="sync-status" id="syncStatus">● Local</span><button class="avatar profile-icon-button" id="profileBtn" aria-label="Ouvrir mon profil" title="Mon profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></button></div>
+  </header>
+
+  <main id="mainContent">
+    <section class="page active" id="page-home" aria-labelledby="greeting">
+      <div class="eyebrow" id="todayLabel"></div>
+      <div class="hero-row"><div><h1 id="greeting">Bonjour !</h1><p class="muted">Une maison mieux organisée, sans prise de tête.</p></div><div class="date-chip"><span class="date-day" id="dateDay"></span><span id="dateMonth"></span></div></div>
+      <article class="progress-card">
+        <div class="card-heading"><div><span class="section-kicker">AUJOURD’HUI</span><h2>Ta progression</h2></div><span class="progress-value" id="progressPercent">0%</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-foot"><span id="progressCount">0 terminée</span><span id="remainingCount">0 restante</span></div>
+      </article>
+      <div class="quick-stats" id="quickStats"></div>
+      <div class="section-heading"><div><span class="section-kicker">NEXTAI</span><h2>La suggestion du moment</h2></div><span class="ai-pill">✦ ASSISTANT</span></div>
+      <article class="ai-card"><div class="ai-orb">✦</div><div class="ai-content ai-home-suggestions"><div id="suggestionHomeList" class="home-suggestion-list"><p class="muted">Analyse de ta semaine…</p></div><div class="ai-actions"><button class="button button-quiet button-small" id="refreshSuggestion">Actualiser les suggestions</button></div></div></article>
+      <div class="section-heading"><div><span class="section-kicker">À FAIRE ENSUITE</span><h2>Prochaines tâches</h2></div><button class="text-button" data-page-link="tasks">Tout voir →</button></div>
+      <div class="task-list compact" id="homeTasks"></div>
+      <div class="section-heading"><div><span class="section-kicker">CETTE SEMAINE</span><h2>Rythme de la famille</h2></div><button class="text-button" data-page-link="stats">Statistiques →</button></div>
+      <div class="weekly-mini" id="homeWeekly"></div>
+      <button class="floating-add" id="quickAdd" aria-label="Ajouter une tâche">＋</button>
+    </section>
+
+    <section class="page" id="page-tasks" aria-labelledby="tasksTitle">
+      <div class="page-intro"><span class="section-kicker">TON ESPACE</span><h1 id="tasksTitle">Mes tâches</h1><p class="muted">Toutes les tâches de la maison, regroupées ici.</p></div>
+      <div class="filter-row" id="taskFilters"><button class="filter-chip selected" data-filter="todo">À faire</button><button class="filter-chip" data-filter="done">Terminées</button></div>
+      <div class="task-list" id="allTasks"></div>
+      <button class="button button-primary full-width add-task-button" id="addTaskBtn">＋ Nouvelle tâche</button>
+    </section>
+
+    <section class="page" id="page-calendar" aria-labelledby="calendarTitle">
+      <div class="page-intro"><span class="section-kicker">TON ORGANISATION</span><h1 id="calendarTitle">Agenda</h1><p class="muted">Ta semaine, organisée selon les disponibilités.</p></div>
+      <div class="calendar-controls"><button class="icon-button" id="weekPrev" aria-label="Semaine précédente">‹</button><b id="weekLabel"></b><button class="icon-button" id="weekNext" aria-label="Semaine suivante">›</button></div>
+      <div id="calendarWeek" class="calendar-panel"></div>
+      <p class="helper-note">Choisis un jour pour afficher les tâches prévues. Une tâche peut être déplacée depuis son formulaire.</p>
+    </section>
+
+    <section class="page" id="page-ai" aria-labelledby="aiTitle">
+      <div class="page-intro"><span class="section-kicker">TON ASSISTANT PERSONNEL</span><h1 id="aiTitle">NextAI</h1><p class="muted">Des recommandations argumentées, toujours modifiables.</p></div>
+      <article class="ai-feature"><div class="ai-orb large">✦</div><div><h2>Ta maison, à ton rythme.</h2><p class="muted" id="aiStatus">NextAI observe les tâches, les pièces, les habitudes et les disponibilités.</p></div></article>
+      <div class="section-heading"><div><span class="section-kicker">PROPOSITIONS</span><h2>À examiner</h2></div><span class="count-badge" id="suggestionCount">0</span></div>
+      <div id="aiSuggestions" class="suggestion-list"></div>
+      <div class="section-heading"><div><span class="section-kicker">ÉQUILIBRE FAMILIAL</span><h2>Répartition proposée</h2></div></div>
+      <article class="distribution-card"><p class="muted">La répartition combine disponibilité, charge actuelle et préférences. Elle ne modifie rien avant validation.</p><div id="distributionPreview"></div><button class="button button-primary full-width" id="distributeBtn">Analyser et répartir les tâches</button></article>
+      <div class="chat-box"><div class="chat-label"><span class="status-dot"></span> Assistant NextAI</div><div id="chatMessages" class="chat-messages" aria-live="polite"><div class="chat-bubble assistant">Salut ! Pose-moi ta question normalement. Je peux lire les tâches, les pièces, les disponibilités et l'organisation familiale pour te répondre.</div></div><div class="chat-prompts"><button type="button" data-chat-prompt="Qu'est-ce qu'il me reste à faire aujourd'hui ?">À faire aujourd'hui</button><button type="button" data-chat-prompt="Aide-moi à organiser ma semaine.">Organiser ma semaine</button><button type="button" data-chat-prompt="Qui est disponible aujourd'hui ?">Disponibilités</button></div><form id="chatForm"><input id="chatInput" type="text" maxlength="600" placeholder="Pose ta question à NextAI…" autocomplete="off"><button class="send-button" type="submit" aria-label="Envoyer">↑</button></form><small id="aiConnectionNote">NextAI peut fonctionner en mode local ou avec le modèle IA du serveur.</small></div>
+    </section>
+
+    <section class="page" id="page-family" aria-labelledby="familyTitle">
+      <div class="page-intro"><span class="section-kicker">ENSEMBLE, PLUS SIMPLEMENT</span><h1 id="familyTitle">Famille</h1><p class="muted">Les membres, leurs disponibilités et votre maison.</p></div>
+      <article class="family-card"><div class="family-icon">⌂</div><div><h2 id="familyName">Ma famille</h2><p id="familyMeta">Groupe local · non synchronisé</p></div><button class="icon-button" id="familySettingsBtn" aria-label="Modifier la famille">···</button></article>
+      <div class="section-heading"><div><span class="section-kicker">LE GROUPE</span><h2>Membres</h2></div><div class="family-heading-actions"><button class="text-button" id="inviteBtn">＋ Ajouter</button><button class="button button-primary button-small" id="adminAddTaskBtn">＋ Attribuer une tâche</button></div></div>
+      <div class="member-list" id="memberList"></div>
+      <div class="section-heading"><div><span class="section-kicker">ORGANISATION</span><h2>Disponibilités</h2></div><button class="text-button" id="availabilityBtn">Modifier →</button></div>
+      <div class="availability-summary" id="availabilitySummary"></div>
+      <div class="section-heading"><div><span class="section-kicker">VOTRE MAISON</span><h2>Pièces & tags NFC</h2></div><button class="text-button" id="addRoomBtn">＋ Ajouter</button></div>
+      <div class="nfc-banner"><div><b>Détection de pièce</b><p>Scanne un tag NFC pour afficher les tâches de la pièce.</p></div><button class="button button-secondary button-small" id="scanNfcBtn">Scanner</button></div>
+      <div id="roomsList" class="room-grid"></div>
+      <p class="helper-note">Le NFC Web fonctionne principalement sur Android avec Chrome et une connexion HTTPS. Sur iPhone, utilise la sélection manuelle de pièce.</p>
+    </section>
+
+    <section class="page" id="page-stats" aria-labelledby="statsTitle">
+      <div class="page-intro"><span class="section-kicker">VOTRE PROGRESSION</span><h1 id="statsTitle">Statistiques</h1><p class="muted">Visualise les efforts et l'équilibre de la maison.</p></div>
+      <div class="stats-grid" id="statsOverview"></div>
+      <div class="section-heading"><div><span class="section-kicker">ACTIVITÉ RÉCENTE</span><h2>Tâches terminées</h2></div></div>
+      <article class="chart-card"><div class="chart-title"><b>Cette semaine</b><span class="muted" id="weeklyTotal"></span></div><div class="bar-chart" id="weeklyChart"></div></article>
+      <div class="section-heading"><div><span class="section-kicker">PARTICIPATION</span><h2>Par membre</h2></div></div>
+      <div class="member-stats" id="memberStats"></div>
+      <div class="section-heading"><div><span class="section-kicker">HABITUDES</span><h2>Pièces les plus actives</h2></div></div>
+      <div class="room-stats" id="roomStats"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navigation principale">
+    <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span><span>Accueil</span></button>
+    <button class="nav-item" data-page="tasks"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M9 10h6M9 14h6M9 18h3"/></svg><span>Tâches</span></button>
+    <button class="nav-item" data-page="ai"><span class="nav-icon">✧</span><span>NextAI</span></button>
+    <button class="nav-item" data-page="family"><span class="nav-icon">♧</span><span>Famille</span></button>
+    <button class="nav-item" data-page="calendar"><span class="nav-icon">▦</span><span>Agenda</span></button>
+    <button class="nav-item" data-page="stats"><span class="nav-icon">◷</span><span>Stats</span></button>
+  </nav>
+</div>
+
+<!-- Task modal -->
+<dialog id="taskDialog" class="modal"><form method="dialog" id="taskForm" class="modal-card">
+  <div class="modal-head"><div><span class="section-kicker">ORGANISATION</span><h2 id="taskDialogTitle">Nouvelle tâche</h2></div><button type="button" class="icon-button close-modal" data-close="taskDialog" aria-label="Fermer">×</button></div>
+  <label>Nom de la tâche<input id="taskName" required maxlength="70" placeholder="Ex. Ranger la chambre"></label>
+  <label>Description<textarea id="taskDescription" rows="2" placeholder="Quelques détails (facultatif)"></textarea></label>
+  <div class="form-grid"><label>Pièce<select id="taskRoom"></select></label><label>Priorité<select id="taskPriority"><option value="medium">Moyenne</option><option value="high">Haute</option><option value="low">Basse</option></select></label></div>
+  <div class="form-grid"><label>Date<input id="taskDate" type="date" required></label><label>Heure<input id="taskTime" type="time" value="18:00"></label></div>
+  <div class="form-grid"><label>Durée (min)<input id="taskDuration" type="number" min="5" max="600" value="20"></label><label>Attribuée à<select id="taskAssignee"></select></label></div>
+  <label>Répétition<select id="taskRecurrence"><option value="none">Aucune</option><option value="daily">Tous les jours</option><option value="weekly">Chaque semaine</option><option value="monthly">Chaque mois</option></select></label>
+  <div class="subtask-editor"><div class="subtask-editor-head"><div><span class="section-kicker">DÉCOMPOSER</span><h3>Sous-tâches</h3></div><span class="subtask-counter" id="subtaskDraftCount">0 étape</span></div><div id="subtaskDraftList" class="subtask-draft-list"></div><div class="subtask-add-row"><input id="subtaskInput" maxlength="60" placeholder="Ex. Trier les vêtements"><button type="button" class="button button-secondary" id="addSubtaskBtn">Ajouter</button></div></div>
+  <button type="button" class="button button-quiet danger-text full-width" id="deleteTaskBtn" hidden>Supprimer cette tâche</button>
+  <button class="button button-primary full-width" value="save">Enregistrer la tâche</button>
+</form></dialog>
+
+<!-- Confirmation for tasks scheduled tomorrow or the day after tomorrow -->
+<dialog id="futureTaskDialog" class="modal mini-confirm-modal">
+  <div class="modal-card mini-confirm-card">
+    <div class="mini-confirm-icon future-confirm-icon" aria-hidden="true">✓</div>
+    <div><span class="section-kicker">VALIDATION ANTICIPÉE</span><h2>Confirmer cette tâche ?</h2></div>
+    <p id="futureTaskMessage">Cette tâche est prévue prochainement. Veux-tu vraiment la marquer comme terminée ?</p>
+    <div class="mini-confirm-actions"><button type="button" class="button button-secondary" id="cancelFutureCompletionBtn">Annuler</button><button type="button" class="button button-primary" id="confirmFutureCompletionBtn">Oui, valider</button></div>
+  </div>
+</dialog>
+
+<!-- Room modal -->
+<dialog id="roomDialog" class="modal"><form method="dialog" id="roomForm" class="modal-card">
+  <div class="modal-head"><div><span class="section-kicker">MA MAISON</span><h2>Ajouter une pièce</h2></div><button type="button" class="icon-button close-modal" data-close="roomDialog">×</button></div>
+  <label>Nom de la pièce<input id="roomName" required maxlength="35" placeholder="Ex. Bureau"></label>
+  <label>Icône<select id="roomEmoji"><option value="🛏️">🛏️ Chambre</option><option value="🛌">🛌 Chambre d'amis</option><option value="🧸">🧸 Chambre enfant</option><option value="👚">👚 Dressing</option><option value="🍳">🍳 Cuisine</option><option value="🥫">🥫 Cellier</option><option value="🍽️">🍽️ Salle à manger</option><option value="🛋️">🛋️ Salon</option><option value="🧩">🧩 Salle de jeux</option><option value="🚿">🚿 Salle de bain</option><option value="🚽">🚽 Toilettes</option><option value="🚪">🚪 Entrée</option><option value="🚶">🚶 Couloir</option><option value="💻">💻 Bureau</option><option value="📚">📚 Bibliothèque</option><option value="🧺">🧺 Buanderie</option><option value="🚗">🚗 Garage</option><option value="📦">📦 Cave / rangement</option><option value="🗃️">🗃️ Grenier</option><option value="🪜">🪜 Escalier</option><option value="🪴">🪴 Balcon</option><option value="☀️">☀️ Terrasse</option><option value="🌿">🌿 Jardin</option><option value="🛠️">🛠️ Atelier</option><option value="🏋️">🏋️ Salle de sport</option><option value="⚙️">⚙️ Local technique</option><option value="📦">📦 Autre</option></select></label>
+  <button class="button button-primary full-width" value="save">Créer la pièce</button>
+</form></dialog>
+
+<!-- Availability modal -->
+<dialog id="availabilityDialog" class="modal"><form method="dialog" id="availabilityForm" class="modal-card">
+  <div class="modal-head"><div><span class="section-kicker">PLANNING FAMILIAL</span><h2>Disponibilités</h2></div><button type="button" class="icon-button close-modal" data-close="availabilityDialog">×</button></div>
+  <label>Membre<select id="availabilityMember"></select></label>
+  <p class="form-hint">Coche les jours et indique les heures pendant lesquelles cette personne peut effectuer des tâches.</p>
+  <div id="availabilityDays" class="availability-days"></div>
+  <label>Pièces préférées<select id="memberPreferences" multiple size="4"></select></label>
+  <button class="button button-primary full-width" value="save">Enregistrer les disponibilités</button>
+</form></dialog>
+
+<!-- Family modal -->
+<dialog id="familyDialog" class="modal"><form method="dialog" id="familyForm" class="modal-card">
+  <div class="modal-head"><div><span class="section-kicker">ESPACE COMMUN</span><h2>Paramètres de la famille</h2></div><button type="button" class="icon-button close-modal" data-close="familyDialog">×</button></div>
+  <label>Nom du groupe<input id="familyNameInput" maxlength="45" required></label>
+  <div class="invite-code-box"><span class="section-kicker">CODE D'INVITATION</span><b id="inviteCodeDisplay"></b><button type="button" class="button button-secondary button-small" id="copyInviteCode">Copier</button></div>
+  <label>Rejoindre un groupe avec un code<input id="joinCodeInput" maxlength="12" placeholder="Ex. K8P4Q2"></label>
+  <button type="button" class="button button-secondary full-width" id="joinFamilyBtn">Rejoindre ce groupe</button>
+  <button class="button button-primary full-width" value="save">Enregistrer</button>
+</form></dialog>
+
+<!-- Member modal -->
+<dialog id="memberDialog" class="modal"><form method="dialog" id="memberForm" class="modal-card">
+  <div class="modal-head"><div><span class="section-kicker">NOUVEAU MEMBRE</span><h2>Ajouter une personne</h2></div><button type="button" class="icon-button close-modal" data-close="memberDialog">×</button></div>
+  <label>Prénom / pseudo<input id="memberName" maxlength="35" required placeholder="Ex. Alex"></label>
+  <p class="form-hint">En mode local, la personne est ajoutée à cet appareil. Pour partager le groupe entre plusieurs téléphones, configure la synchronisation cloud.</p>
+  <button class="button button-primary full-width" value="save">Ajouter au groupe</button>
+</form></dialog>
+
+<!-- Compact member removal confirmation -->
+<dialog id="removeMemberDialog" class="modal mini-confirm-modal">
+  <div class="modal-card mini-confirm-card">
+    <div class="mini-confirm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg></div>
+    <div><span class="section-kicker">GESTION DU GROUPE</span><h2>Retirer ce membre ?</h2></div>
+    <p id="removeMemberMessage">Cette personne sera retirée du groupe NextTask. Son compte personnel ne sera pas supprimé et ses tâches en attente redeviendront non attribuées.</p>
+    <div class="mini-confirm-actions"><button type="button" class="button button-secondary" data-close="removeMemberDialog">Annuler</button><button type="button" class="button button-danger" id="confirmRemoveMemberBtn">Retirer</button></div>
+  </div>
+</dialog>
+
+<!-- Profile / account -->
+<dialog id="profileDialog" class="modal"><form method="dialog" id="profileForm" class="modal-card">
+  <div class="modal-head"><div><span class="section-kicker">COMPTE & PRÉFÉRENCES</span><h2>Ton profil</h2></div><button type="button" class="icon-button close-modal" data-close="profileDialog">×</button></div>
+  <label>Ton prénom<input id="profileName" required maxlength="35"></label>
+  <div class="account-status" id="accountStatus">Mode local : les données restent sur cet appareil.</div>
+  <button type="button" class="button button-secondary full-width" id="accountBtn">Connexion / créer un compte</button>
+  <button type="button" class="button button-quiet full-width" id="signOutBtn" hidden>Se déconnecter</button>
+  <button class="button button-primary full-width" value="save">Enregistrer le profil</button>
+  <button type="button" class="text-button danger-text" id="exportDataBtn">Exporter mes données (JSON)</button>
+</form></dialog>
+
+<!-- Auth modal -->
+<dialog id="authDialog" class="modal"><form method="dialog" id="authForm" class="modal-card">
+  <div class="modal-head"><div><span class="section-kicker">SYNCHRONISATION</span><h2>Ton compte NextTask</h2></div><button type="button" class="icon-button close-modal" data-close="authDialog">×</button></div>
+  <p class="muted" id="authSetupNote">Configure Supabase dans config.js pour activer les comptes et la synchronisation familiale réelle.</p>
+  <label>Email<input id="authEmail" type="email" autocomplete="email" required placeholder="toi@exemple.com"></label>
+  <label>Mot de passe<input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="8 caractères minimum"></label>
+  <button class="button button-primary full-width" id="loginBtn" type="button">Se connecter</button>
+  <button class="button button-secondary full-width" id="signupBtn" type="button">Créer un compte</button>
+  <div class="form-grid"><button class="button button-secondary" id="googleBtn" type="button">Google</button><button class="button button-secondary" id="appleBtn" type="button">Apple</button></div>
+  <p class="form-hint" id="authMessage">En mode local, la connexion est désactivée : les autres fonctions restent disponibles.</p>
+</form></dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="room-focus" id="roomFocus" hidden><div class="room-focus-card"><button class="icon-button room-focus-close" id="closeRoomFocus">×</button><span id="roomFocusEmoji" class="room-focus-emoji">🛏️</span><span class="section-kicker">PIÈCE DÉTECTÉE</span><h2 id="roomFocusTitle">Chambre</h2><p class="muted">Les tâches de cette pièce</p><div id="roomFocusTasks"></div><button class="button button-primary full-width" id="roomFocusAdd">＋ Ajouter une tâche ici</button></div></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+<script src="cloud.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

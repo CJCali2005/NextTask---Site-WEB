@@ -1,0 +1,12 @@
+{
+  "name": "nexttask-complete",
+  "version": "2.3.0",
+  "private": true,
+  "description": "Application mobile de gestion familiale NextTask",
+  "scripts": {
+    "start": "node server/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
